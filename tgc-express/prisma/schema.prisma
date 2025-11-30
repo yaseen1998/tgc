@@ -1,0 +1,53 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// Product table
+model Product {
+  id            String    @id @default(uuid())
+  name          String
+  price         Float
+  taxAmount     Float     @default(0) @map("tax_amount")
+  discountAmount Float    @default(0) @map("discount_amount")
+  active        Boolean   @default(true)
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  variants      Variant[]
+
+  @@map("products")
+}
+
+// Variant table
+model Variant {
+  id         String    @id @default(uuid())
+  name       String
+  active     Boolean   @default(true)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  productId  String    @map("product_id")
+  product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  options    Option[]
+
+  @@map("variants")
+}
+
+// Option table
+model Option {
+  id         String    @id @default(uuid())
+  name       String
+  extraPrice Float     @map("extra_price")
+  active     Boolean   @default(true)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  variantId  String    @map("variant_id")
+  variant    Variant   @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@map("options")
+}
